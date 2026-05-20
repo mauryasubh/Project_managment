@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — DevFlow{% endblock %}
+{% block breadcrumb %}
+  <span class="text-gray-500 text-sm">
+    <a href="{% url 'project_list' %}" class="hover:text-gray-300">Projects</a>
+    / <span class="text-gray-300">{{ title }}</span>
+  </span>
+{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+  <div class="mb-6">
+    <h1 class="text-xl font-bold text-white">{{ title }}</h1>
+    {% if not project %}
+    <p class="text-gray-500 text-sm mt-1">Fill in the basics — you can add modules and features next</p>
+    {% endif %}
+  </div>
+
+  <div class="card p-6">
+    <form method="post" enctype="multipart/form-data" class="space-y-5">
+      {% csrf_token %}
+
+      <div>
+        <label class="form-label">Project Name <span class="text-red-400">*</span></label>
+        <input type="text" name="name" class="form-input" value="{{ form.name.value|default:'' }}" placeholder="e.g. DevFlow SaaS" required autofocus>
+        {% if form.name.errors %}<p class="text-red-400 text-xs mt-1">{{ form.name.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="form-label">Description <span class="text-red-400">*</span></label>
+        <textarea name="description" rows="4" class="form-input" placeholder="What are you building and why?" required>{{ form.description.value|default:'' }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Type</label>
+          <select name="category" class="form-input">
+            <option value="solo" {% if form.category.value == 'solo' %}selected{% endif %}>👤 Solo Project</option>
+            <option value="group" {% if form.category.value == 'group' %}selected{% endif %}>👥 Group Project</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Status</label>
+          <select name="status" class="form-input">
+            {% for val, label in form.fields.status.choices %}
+            <option value="{{ val }}" {% if form.status.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Phase</label>
+          <select name="phase" class="form-input">
+            {% for val, label in form.fields.phase.choices %}
+            <option value="{{ val }}" {% if form.phase.value == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Reference URL</label>
+          <input type="url" name="ref_url" class="form-input" value="{{ form.ref_url.value|default:'' }}" placeholder="https://...">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">Start Date</label>
+          <input type="date" name="start_date" class="form-input" value="{{ form.start_date.value|default:'' }}">
+        </div>
+        <div>
+          <label class="form-label">Target Date</label>
+          <input type="date" name="target_date" class="form-input" value="{{ form.target_date.value|default:'' }}">
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label">Cover Image</label>
+        <input type="file" name="cover_image" accept="image/*" class="text-sm text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-white/5 file:text-gray-300 file:text-sm hover:file:bg-white/10">
+      </div>
+
+      <div class="flex gap-3 pt-2 border-t border-white/5">
+        <button type="submit" class="btn-primary">
+          {% if project %}Save Changes{% else %}Create Project →{% endif %}
+        </button>
+        <a href="{% url 'project_list' %}" class="btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

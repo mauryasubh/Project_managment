@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — DevFlow{% endblock %}
+{% block breadcrumb %}
+<span class="text-gray-500 text-sm">
+    <a href="{% url 'session_list' %}" class="hover:text-gray-300">Calendar</a>
+    / <span class="text-gray-300">{{ title }}</span>
+</span>
+{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+    <div class="mb-6">
+        <h1 class="text-xl font-bold text-white">{{ title }}</h1>
+        <p class="text-gray-500 text-sm mt-1">Book a focused work block. You'll get an email reminder before it starts.
+        </p>
+    </div>
+    <div class="card p-6">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="form-label">Session Title <span class="text-red-400">*</span></label>
+                <input type="text" name="title" class="form-input" value="{{ form.title.value|default:'' }}"
+                    placeholder="e.g. Work on JWT refresh flow" required autofocus>
+            </div>
+            <div>
+                <label class="form-label">Project <span class="text-red-400">*</span></label>
+                <select name="project" class="form-input" required>
+                    <option value="">Select project...</option>
+                    {% for proj in form.fields.project.queryset %}
+                    <option value="{{ proj.pk }}" {% if form.project.value==proj.pk|stringformat:'s' %}selected{% endif
+                        %}>{{ proj.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Module</label>
+                    <select name="module" class="form-input">
+                        <option value="">No specific module</option>
+                        {% for mod in form.fields.module.queryset %}
+                        <option value="{{ mod.pk }}" {% if form.module.value==mod.pk|stringformat:'s' %}selected{% endif
+                            %}>{{ mod.project.name }} / {{ mod.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Feature</label>
+                    <select name="feature" class="form-input">
+                        <option value="">No specific feature</option>
+                        {% for feat in form.fields.feature.queryset %}
+                        <option value="{{ feat.pk }}" {% if form.feature.value==feat.pk|stringformat:'s' %}selected{%
+                            endif %}>{{ feat.module.name }} / {{ feat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="form-label">Start Time <span class="text-red-400">*</span></label>
+                    <input type="datetime-local" name="start_time" class="form-input"
+                        value="{{ form.start_time.value|default:'' }}" required>
+                </div>
+                <div>
+                    <label class="form-label">End Time <span class="text-red-400">*</span></label>
+                    <input type="datetime-local" name="end_time" class="form-input"
+                        value="{{ form.end_time.value|default:'' }}" required>
+                </div>
+            </div>
+            <div>
+                <label class="form-label">Session Notes</label>
+                <textarea name="notes" rows="3" class="form-input"
+                    placeholder="What do you plan to accomplish in this session?">{{ form.notes.value|default:'' }}</textarea>
+            </div>
+            <div>
+                <label class="form-label">Reminder</label>
+                <select name="reminder_minutes" class="form-input">
+                    <option value="5">5 minutes before</option>
+                    <option value="15" selected>15 minutes before</option>
+                    <option value="30">30 minutes before</option>
+                    <option value="60">1 hour before</option>
+                </select>
+            </div>
+            <div class="flex gap-3 pt-2 border-t border-white/5">
+                <button type="submit" class="btn-primary">
+                    <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                    {% if session %}Update Session{% else %}Book Session{% endif %}
+                </button>
+                <a href="{% url 'session_list' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

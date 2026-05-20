@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Flow — {{ project.name }}{% endblock %}
+{% block breadcrumb %}
+<span class="text-gray-500 text-sm">
+    <a href="{% url 'project_detail' project.pk %}" class="hover:text-gray-300">{{ project.name }}</a>
+    / <span class="text-gray-300">Flow View</span>
+</span>
+{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-xl font-bold text-white">Flow View</h1>
+    <p class="text-gray-500 text-sm mt-0.5">{{ project.name }} · Who's working on what</p>
+</div>
+
+{% if members %}
+<div class="space-y-4">
+    {% for member in members %}
+    <div class="card p-5">
+        <div class="flex items-center gap-3 mb-4">
+            <div
+                class="w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+                {{ member.user.display_name|first|upper }}
+            </div>
+            <div>
+                <div class="font-semibold text-white text-sm">{{ member.user.display_name }}</div>
+                <div class="text-xs text-gray-500">{{ member.get_role_display }}</div>
+            </div>
+            <span class="ml-auto badge badge-gray">{{ member.user.email }}</span>
+        </div>
+
+        <!-- Features assigned to this member -->
+        {% with member_features=all_features|dictsort:"timeline_start" %}
+        <div class="space-y-2">
+            {% for feature in all_features %}
+            {% if feature.assigned_to == member.user %}
+            <div class="flex items-center gap-3 bg-white/3 rounded-lg p-3">
+                <span
+                    class="badge {% if feature.status == 'done' %}badge-green{% elif feature.status == 'in_progress' %}badge-blue{% elif feature.status == 'review' %}badge-amber{% else %}badge-gray{% endif %} flex-shrink-0">
+                    {{ feature.get_status_display }}
+                </span>
+                <span class="text-sm text-gray-300 flex-1">
+                    <span class="text-gray-500">{{ feature.module.name }} /</span> {{ feature.name }}
+                </span>
+                {% if feature.ai_agent %}
+                <span class="text-xs text-gray-600 flex items-center gap-1">
+                    {{ feature.ai_agent.provider_icon }} {{ feature.ai_agent.name }}
+                </span>
+                {% endif %}
+                {% if feature.timeline_start %}
+                <span class="text-xs text-gray-600 flex-shrink-0">
+                    {{ feature.timeline_start|date:"M d" }}{% if feature.timeline_end %} → {{
+                    feature.timeline_end|date:"M d" }}{% endif %}
+                </span>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endwith %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-12 text-center">
+    <i data-lucide="users" class="w-10 h-10 text-gray-700 mx-auto mb-3"></i>
+    <p class="text-gray-500 text-sm">No members yet.</p>
+    <a href="{% url 'member_manage' project.pk %}" class="btn-primary mt-3 inline-flex text-sm">
+        <i data-lucide="user-plus" class="w-4 h-4"></i> Add Members
+    </a>
+</div>
+{% endif %}
+{% endblock %}

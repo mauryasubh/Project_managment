@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}{{ feature.name }} — DevFlow{% endblock %}
+{% block breadcrumb %}
+<span class="text-gray-500 text-sm">
+    <a href="{% url 'project_detail' project.pk %}" class="hover:text-gray-300">{{ project.name }}</a>
+    / <a href="{% url 'feature_list' project.pk module.pk %}" class="hover:text-gray-300">{{ module.name }}</a>
+    / <span class="text-gray-300">{{ feature.name }}</span>
+</span>
+{% endblock %}
+{% block content %}
+<div class="max-w-3xl">
+
+    <!-- Feature header -->
+    <div class="card p-6 mb-5">
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 flex-wrap mb-2">
+                    <h1 class="text-lg font-bold text-white">{{ feature.name }}</h1>
+                    <span
+                        class="badge {% if feature.status == 'done' %}badge-green{% elif feature.status == 'in_progress' %}badge-blue{% elif feature.status == 'review' %}badge-amber{% else %}badge-gray{% endif %}">{{
+                        feature.get_status_display }}</span>
+                    <span
+                        class="badge {% if feature.priority == 'critical' %}badge-red{% elif feature.priority == 'high' %}badge-amber{% elif feature.priority == 'medium' %}badge-blue{% else %}badge-gray{% endif %}">{{
+                        feature.get_priority_display }}</span>
+                </div>
+                {% if feature.description %}<p class="text-gray-400 text-sm">{{ feature.description }}</p>{% endif %}
+
+                <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+                    {% if feature.assigned_to %}
+                    <div class="flex items-center gap-2 text-gray-400"><i data-lucide="user"
+                            class="w-3.5 h-3.5 text-gray-600"></i> {{ feature.assigned_to.display_name }}</div>
+                    {% endif %}
+                    {% if feature.ai_agent %}
+                    <div class="flex items-center gap-2 text-gray-400"><i data-lucide="bot"
+                            class="w-3.5 h-3.5 text-gray-600"></i> {{ feature.ai_agent.name }} ({{
+                        feature.ai_agent.get_provider_display }})</div>
+                    {% endif %}
+                    {% if feature.timeline_start %}
+                    <div class="flex items-center gap-2 text-gray-400"><i data-lucide="calendar"
+                            class="w-3.5 h-3.5 text-gray-600"></i> {{ feature.timeline_start|date:"M d" }} → {{
+                        feature.timeline_end|date:"M d"|default:"—" }}</div>
+                    {% endif %}
+                    {% if feature.ref_url %}
+                    <div class="flex items-center gap-2"><a href="{{ feature.ref_url }}" target="_blank"
+                            class="text-brand-500 hover:underline flex items-center gap-1"><i
+                                data-lucide="external-link" class="w-3.5 h-3.5"></i> Reference</a></div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+                <a href="{% url 'session_book_feature' feature.pk %}" class="btn-primary text-sm">
+                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Book Session
+                </a>
+                <a href="{% url 'feature_edit' project.pk module.pk feature.pk %}" class="btn-secondary text-sm">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+        {% if feature.ref_image %}
+        <div class="mt-4 pt-4 border-t border-white/5">
+            <img src="{{ feature.ref_image.url }}" class="rounded-lg max-h-48 object-cover">
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Steps / Checklist -->
+    <div class="card p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4 text-brand-500"></i>
+                Steps
+                {% if feature.steps_total > 0 %}
+                <span class="badge badge-gray ml-1">{{ feature.steps_done }}/{{ feature.steps_total }}</span>
+                {% endif %}
+            </h2>
+        </div>
+
+        <!-- Existing steps -->
+        {% if feature.steps.all %}
+        <div class="space-y-2 mb-4">
+            {% for step in feature.steps.all %}
+            <form method="post" action="{% url 'step_toggle' project.pk module.pk feature.pk step.pk %}"
+                class="flex items-center gap-3 group">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors
+          {% if step.is_done %}bg-brand-500 border-brand-500{% else %}border-gray-600 hover:border-brand-500{% endif %}">
+                    {% if step.is_done %}<i data-lucide="check" class="w-3 h-3 text-white"></i>{% endif %}
+                </button>
+                <span
+                    class="text-sm {% if step.is_done %}text-gray-600 line-through{% else %}text-gray-300{% endif %} flex-1">{{
+                    step.title }}</span>
+            </form>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Add step -->
+        <form method="post" class="flex gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="add_step" value="1">
+            <input type="text" name="title" class="form-input flex-1 text-sm" placeholder="Add a step..." required>
+            <button type="submit" class="btn-primary text-sm px-4">Add</button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

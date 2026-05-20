@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en" class="{{ request.user.theme|default:'dark' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- MUST be first to prevent flash -->
+    <script>
+        (function () {
+            const theme = localStorage.getItem('theme') || '{{ request.user.theme|default:"dark" }}';
+            document.documentElement.className = theme;
+        })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DevFlow{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6c8ef5', 600: '#4f6ef0', 700: '#3d57d6' }
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgb(156 163 175);
+            text-decoration: none;
+            transition: all 0.15s;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white
+        }
+
+        .nav-link.active {
+            background: rgba(108, 142, 245, 0.12);
+            color: #6c8ef5
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #6c8ef5;
+            color: white;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s
+        }
+
+        .btn-primary:hover {
+            background: #4f6ef0
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgb(209 213 219);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: all 0.15s
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white
+        }
+
+        .btn-danger {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            cursor: pointer;
+            transition: all 0.15s
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.2)
+        }
+
+        .card {
+            background: rgb(26 30 38);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px
+        }
+
+        .card-sm {
+            background: rgb(26 30 38);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 8px;
+            padding: 14px 16px
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 14px;
+            color: white;
+            transition: border-color 0.15s;
+            outline: none
+        }
+
+        .form-input:focus {
+            border-color: #6c8ef5;
+            background: rgba(108, 142, 245, 0.05)
+        }
+
+        .form-input::placeholder {
+            color: rgb(107 114 128)
+        }
+
+        select.form-input option {
+            background: rgb(26 30 38);
+            color: white
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: rgb(209 213 219);
+            margin-bottom: 6px
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 20px
+        }
+
+        .badge-blue {
+            background: rgba(108, 142, 245, 0.12);
+            color: #93aeff
+        }
+
+        .badge-green {
+            background: rgba(79, 209, 165, 0.1);
+            color: #4fd1a5
+        }
+
+        .badge-amber {
+            background: rgba(245, 166, 35, 0.1);
+            color: #f5a623
+        }
+
+        .badge-red {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171
+        }
+
+        .badge-purple {
+            background: rgba(167, 139, 250, 0.1);
+            color: #a78bfa
+        }
+
+        .badge-gray {
+            background: rgba(255, 255, 255, 0.06);
+            color: rgb(156 163 175)
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 2px;
+            overflow: hidden
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #6c8ef5;
+            border-radius: 2px;
+            transition: width 0.3s ease
+        }
+
+        /* ── Light Mode Overrides ─────────────────────────── */
+        html.light body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        html.light aside {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.07);
+        }
+
+        html.light header {
+            background: rgba(255, 255, 255, 0.85) !important;
+            border-color: rgba(0, 0, 0, 0.07) !important;
+        }
+
+        html.light .nav-link {
+            color: #64748b;
+        }
+
+        html.light .nav-link:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #1e293b;
+        }
+
+        html.light .nav-link.active {
+            background: rgba(108, 142, 245, 0.12);
+            color: #4f6ef0;
+        }
+
+        html.light .card,
+        html.light .card-sm {
+            background: #ffffff;
+            border-color: rgba(0, 0, 0, 0.08);
+        }
+
+        html.light .form-input {
+            background: #f8fafc;
+            border-color: rgba(0, 0, 0, 0.12);
+            color: #1e293b;
+        }
+
+        html.light .form-input:focus {
+            border-color: #6c8ef5;
+            background: rgba(108, 142, 245, 0.05);
+        }
+
+        html.light .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        html.light select.form-input option {
+            background: #ffffff;
+            color: #1e293b;
+        }
+
+        html.light .form-label {
+            color: #374151;
+        }
+
+        html.light .btn-secondary {
+            background: rgba(0, 0, 0, 0.04);
+            color: #374151;
+            border-color: rgba(0, 0, 0, 0.10);
+        }
+
+        html.light .btn-secondary:hover {
+            background: rgba(0, 0, 0, 0.08);
+            color: #1e293b;
+        }
+
+        html.light .btn-danger {
+            background: rgba(239, 68, 68, 0.08);
+            color: #dc2626;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        html.light .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        html.light ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        html.light .bg-gray-950 {
+            background-color: #f1f5f9 !important;
+        }
+
+        html.light .bg-gray-900 {
+            background-color: #ffffff !important;
+        }
+
+        html.light .text-gray-100 {
+            color: #1e293b !important;
+        }
+
+        html.light .text-gray-200 {
+            color: #374151 !important;
+        }
+
+        html.light .text-gray-500 {
+            color: #64748b !important;
+        }
+
+        html.light .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+
+        html.light .border-white\/5 {
+            border-color: rgba(0, 0, 0, 0.07) !important;
+        }
+
+        html.light .progress-bar {
+            background: rgba(0, 0, 0, 0.08);
+        }
+
+        html.light .badge-gray {
+            background: rgba(0, 0, 0, 0.06);
+            color: #64748b;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="bg-gray-950 text-gray-100 font-sans antialiased min-h-screen">
+
+    {% if request.user.is_authenticated %}
+    <div class="flex min-h-screen">
+
+        <!-- Sidebar -->
+        <aside class="w-56 min-h-screen bg-gray-900 border-r border-white/5 flex flex-col fixed top-0 left-0 z-30">
+            <div class="px-5 py-5 border-b border-white/5">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-2">
+                    <div
+                        class="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-sm">
+                        D</div>
+                    <span class="font-bold text-white text-base tracking-tight">Dev<span
+                            class="text-brand-500">Flow</span></span>
+                </a>
+            </div>
+            <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+                <a href="{% url 'dashboard' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                </a>
+                <a href="{% url 'project_list' %}"
+                    class="nav-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="folder" class="w-4 h-4"></i> Projects
+                </a>
+                <a href="{% url 'idea_list' %}"
+                    class="nav-link {% if 'idea' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i> Idea Vault
+                </a>
+                <a href="{% url 'session_list' %}"
+                    class="nav-link {% if 'session' in request.resolver_match.url_name %}active{% endif %}">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> Calendar
+                </a>
+                <div class="pt-3 pb-1 px-2">
+                    <span class="text-xs uppercase tracking-widest text-gray-600 font-medium">Account</span>
+                </div>
+                <a href="{% url 'profile' %}"
+                    class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                    <i data-lucide="user" class="w-4 h-4"></i> Profile
+                </a>
+                {% if request.user.role == 'admin' %}
+                <a href="#" class="nav-link">
+                    <i data-lucide="shield" class="w-4 h-4"></i> Admin
+                </a>
+                {% endif %}
+            </nav>
+            <div class="px-3 py-4 border-t border-white/5 space-y-1">
+
+                <!-- Instant theme toggle — no page reload -->
+                <button onclick="toggleTheme()" class="nav-link w-full text-left" id="theme-toggle-btn">
+                    <i data-lucide="sun" class="w-4 h-4" id="theme-icon-sun"></i>
+                    <i data-lucide="moon" class="w-4 h-4" id="theme-icon-moon"></i>
+                    <span id="theme-label"></span>
+                </button>
+
+                <a href="{% url 'logout' %}" class="nav-link text-red-400 hover:text-red-300 hover:bg-red-500/10">
+                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                </a>
+                <div class="flex items-center gap-2 px-2 pt-3 mt-1 border-t border-white/5">
+                    <div
+                        class="w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                        {{ request.user.display_name|first|upper }}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-medium text-gray-200 truncate">{{ request.user.display_name }}</div>
+                        <div class="text-xs text-gray-500 truncate">{{ request.user.email }}</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right side wrapper -->
+        <div class="flex-1 ml-56 flex flex-col min-h-screen">
+            <header
+                class="h-14 border-b border-white/5 bg-gray-900/50 backdrop-blur flex items-center px-6 sticky top-0 z-20">
+                <div class="flex-1 text-sm text-gray-500">
+                    {% block breadcrumb %}{% endblock %}
+                </div>
+                <a href="{% url 'project_create' %}" class="btn-primary" style="font-size:13px;padding:6px 12px;">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Project
+                </a>
+            </header>
+
+            {% if messages %}
+            <div class="px-6 pt-4 space-y-2">
+                {% for message in messages %}
+                <div class="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium
+                    {% if message.tags == 'success' %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                    {% elif message.tags == 'error' %}bg-red-500/10 text-red-400 border border-red-500/20
+                    {% elif message.tags == 'warning' %}bg-amber-500/10 text-amber-400 border border-amber-500/20
+                    {% else %}bg-brand-500/10 text-brand-500 border border-brand-500/20{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <main class="p-6 flex-1">
+
+                {% else %}
+
+                {% if messages %}
+                <div class="fixed top-4 right-4 z-50 space-y-2">
+                    {% for message in messages %}
+                    <div class="px-4 py-3 rounded-lg text-sm font-medium shadow-lg
+                        {% if message.tags == 'success' %}bg-emerald-500/10 text-emerald-400 border border-emerald-500/20
+                        {% elif message.tags == 'error' %}bg-red-500/10 text-red-400 border border-red-500/20
+                        {% else %}bg-brand-500/10 text-brand-500 border border-brand-500/20{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div>
+
+                    {% endif %}
+
+                    {% block content %}{% endblock %}
+
+                    {% if request.user.is_authenticated %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    </div>
+    {% endif %}
+
+    <script>lucide.createIcons();</script>
+
+    <script>
+        // ── Theme toggle logic ──────────────────────────────
+        function applyTheme(theme) {
+            document.documentElement.className = theme;
+            const isDark = theme === 'dark';
+            document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
+            document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
+            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const newTheme = isDark ? 'light' : 'dark';
+
+            // 1. Instant visual switch
+            applyTheme(newTheme);
+
+            // 2. Persist locally so next page load is instant
+            localStorage.setItem('theme', newTheme);
+
+            // 3. Sync to server silently — no reload
+            fetch('{% url "theme_toggle" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ theme: newTheme })
+            });
+        }
+
+        // Set correct icon + label on page load
+        applyTheme(document.documentElement.className || 'dark');
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — DevFlow{% endblock %}
+{% block breadcrumb %}
+<span class="text-gray-500 text-sm">
+    <a href="{% url 'idea_list' %}" class="hover:text-gray-300">Idea Vault</a>
+    / <span class="text-gray-300">{{ title }}</span>
+</span>
+{% endblock %}
+{% block content %}
+<div class="max-w-2xl">
+    <div class="mb-6">
+        <h1 class="text-xl font-bold text-white">{{ title }}</h1>
+        <p class="text-gray-500 text-sm mt-1">Don't overthink it — just dump everything here</p>
+    </div>
+    <div class="card p-6">
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+            <div>
+                <label class="form-label">Idea Title <span class="text-red-400">*</span></label>
+                <input type="text" name="title" class="form-input" placeholder="e.g. AI-powered recipe app"
+                    value="{{ form.title.value|default:'' }}" required autofocus>
+            </div>
+            <div>
+                <label class="form-label">Brain Dump <span class="text-red-400">*</span></label>
+                <textarea name="raw_desc" rows="5" class="form-input"
+                    placeholder="Everything you know about this idea — problem, solution, users, features, anything...">{{ form.raw_desc.value|default:'' }}</textarea>
+            </div>
+            <div>
+                <label class="form-label">Reference Links</label>
+                <textarea name="ref_links_raw" rows="3" class="form-input"
+                    placeholder="Paste URLs one per line...&#10;https://example.com&#10;https://inspiration.com"></textarea>
+                <p class="text-xs text-gray-600 mt-1">One URL per line</p>
+            </div>
+            <div>
+                <label class="form-label">Module Sketch</label>
+                <textarea name="module_sketch" rows="3" class="form-input"
+                    placeholder="Rough ideas: Auth, Dashboard, API, Payments...">{{ form.module_sketch.value|default:'' }}</textarea>
+                <p class="text-xs text-gray-600 mt-1">Just rough notes on what modules this might have</p>
+            </div>
+            <div>
+                <label class="form-label">Reference Image</label>
+                <input type="file" name="ref_image" accept="image/*"
+                    class="text-sm text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-white/5 file:text-gray-300 file:text-sm hover:file:bg-white/10">
+            </div>
+            <div class="flex gap-3 pt-2 border-t border-white/5">
+                <button type="submit" class="btn-primary">Save Idea</button>
+                <a href="{% url 'idea_list' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

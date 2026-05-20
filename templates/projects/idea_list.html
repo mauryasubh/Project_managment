@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Idea Vault — DevFlow{% endblock %}
+{% block breadcrumb %}
+<span class="text-gray-300 text-sm font-medium">Idea Vault</span>
+{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <div>
+        <h1 class="text-xl font-bold text-white">Idea Vault</h1>
+        <p class="text-gray-500 text-sm mt-0.5">Capture ideas before they disappear</p>
+    </div>
+    <a href="{% url 'idea_create' %}" class="btn-primary">
+        <i data-lucide="plus" class="w-4 h-4"></i> Capture Idea
+    </a>
+</div>
+
+{% if ideas %}
+<div class="grid grid-cols-2 gap-4 xl:grid-cols-3">
+    {% for idea in ideas %}
+    <div class="card p-5">
+        <div class="flex items-start justify-between gap-2 mb-3">
+            <h3 class="font-semibold text-white text-sm">{{ idea.title }}</h3>
+            {% if idea.is_converted %}
+            <span class="badge badge-green flex-shrink-0">Converted</span>
+            {% else %}
+            <span class="badge badge-amber flex-shrink-0">Raw Idea</span>
+            {% endif %}
+        </div>
+        <p class="text-xs text-gray-500 line-clamp-3 mb-3">{{ idea.raw_desc }}</p>
+        {% if idea.module_sketch %}
+        <div class="text-xs text-gray-600 mb-3 bg-white/3 rounded-lg p-2">
+            <div class="text-gray-500 font-medium mb-1">Module sketch:</div>
+            {{ idea.module_sketch|truncatewords:20 }}
+        </div>
+        {% endif %}
+        <div class="flex items-center justify-between pt-3 border-t border-white/5">
+            <span class="text-xs text-gray-600">{{ idea.created_at|timesince }} ago</span>
+            <div class="flex gap-2">
+                <a href="{% url 'idea_detail' idea.pk %}" class="btn-secondary text-xs py-1 px-2">View</a>
+                {% if not idea.is_converted %}
+                <a href="{% url 'idea_convert' idea.pk %}" class="btn-primary text-xs py-1 px-2">
+                    <i data-lucide="zap" class="w-3 h-3"></i> Convert
+                </a>
+                {% else %}
+                <a href="{% url 'project_detail' idea.converted_to.pk %}" class="btn-secondary text-xs py-1 px-2">
+                    <i data-lucide="folder" class="w-3 h-3"></i> Project
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card p-16 text-center">
+    <i data-lucide="lightbulb" class="w-12 h-12 text-gray-700 mx-auto mb-4"></i>
+    <p class="text-gray-400 font-medium">Your vault is empty</p>
+    <p class="text-gray-600 text-sm mt-1">Capture an idea before it disappears</p>
+    <a href="{% url 'idea_create' %}" class="btn-primary mt-5 inline-flex">
+        <i data-lucide="plus" class="w-4 h-4"></i> Capture Idea
+    </a>
+</div>
+{% endif %}
+{% endblock %}
