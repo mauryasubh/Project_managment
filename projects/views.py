@@ -6,6 +6,12 @@ from .models import Project, ProjectIdea, Module, Feature, Step, ProjectMember
 from .forms import ProjectForm, ProjectIdeaForm, ModuleForm, FeatureForm, StepForm, AddMemberForm
 
 
+def landing_page(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'projects/landing.html')
+
+
 # ── Dashboard ─────────────────────────────────────────────────────────────────
 
 @login_required

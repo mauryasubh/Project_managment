@@ -44,7 +44,57 @@
             border-radius: 3px
         }
 
+        /* ── Sidebar transitions ── */
+        #app-sidebar {
+            width: 224px;           /* w-56 = 14rem = 224px */
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #app-sidebar.collapsed {
+            width: 64px;
+        }
+        #main-wrapper {
+            margin-left: 224px;
+            transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #main-wrapper.sidebar-collapsed {
+            margin-left: 64px;
+        }
+
+        /* Hide text labels when collapsed */
+        #app-sidebar.collapsed .sidebar-label {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        /* Hide section dividers when collapsed */
+        #app-sidebar.collapsed .sidebar-section {
+            display: none;
+        }
+        /* Hide user info block when collapsed */
+        #app-sidebar.collapsed .sidebar-user-info {
+            display: none;
+        }
+        /* Center nav icons in collapsed mode */
+        #app-sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 10px;
+        }
+        #app-sidebar.collapsed .nav-link i,
+        #app-sidebar.collapsed .nav-link svg {
+            flex-shrink: 0;
+        }
+        /* Center the logo */
+        #app-sidebar.collapsed .sidebar-brand-text {
+            display: none;
+        }
+        #app-sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+        }
+
+        /* ── Tooltip on hover when collapsed ── */
         .nav-link {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -58,6 +108,26 @@
             background: none;
             border: none;
             cursor: pointer;
+        }
+        .nav-link .nav-tooltip {
+            display: none;
+            position: absolute;
+            left: calc(100% + 10px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1e293b;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 100;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        #app-sidebar.collapsed .nav-link:hover .nav-tooltip {
+            display: block;
         }
 
         .nav-link:hover {
@@ -262,6 +332,11 @@
             color: #4f6ef0;
         }
 
+        html.light .nav-link .nav-tooltip {
+            background: #334155;
+            color: #fff;
+        }
+
         html.light .card,
         html.light .card-sm {
             background: #ffffff;
@@ -353,6 +428,14 @@
             background: rgba(0, 0, 0, 0.06);
             color: #64748b;
         }
+
+        /* ── Collapse toggle button ── */
+        #sidebar-toggle-btn {
+            transition: transform 0.25s ease;
+        }
+        #app-sidebar.collapsed #sidebar-toggle-btn {
+            transform: rotate(180deg);
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
@@ -363,59 +446,81 @@
     <div class="flex min-h-screen">
 
         <!-- Sidebar -->
-        <aside class="w-56 min-h-screen bg-gray-900 border-r border-white/5 flex flex-col fixed top-0 left-0 z-30">
+        <aside id="app-sidebar" class="min-h-screen bg-gray-900 border-r border-white/5 flex flex-col fixed top-0 left-0 z-30">
             <div class="px-5 py-5 border-b border-white/5">
-                <a href="{% url 'dashboard' %}" class="flex items-center gap-2">
+                <a href="{% url 'dashboard' %}" class="sidebar-brand flex items-center gap-2">
                     <div
-                        class="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-sm">
+                        class="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
                         D</div>
-                    <span class="font-bold text-white text-base tracking-tight">Dev<span
+                    <span class="sidebar-brand-text font-bold text-white text-base tracking-tight">Dev<span
                             class="text-brand-500">Flow</span></span>
                 </a>
             </div>
             <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
                 <a href="{% url 'dashboard' %}"
                     class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Dashboard</span>
+                    <span class="nav-tooltip">Dashboard</span>
                 </a>
                 <a href="{% url 'project_list' %}"
                     class="nav-link {% if 'project' in request.resolver_match.url_name %}active{% endif %}">
-                    <i data-lucide="folder" class="w-4 h-4"></i> Projects
+                    <i data-lucide="folder" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Projects</span>
+                    <span class="nav-tooltip">Projects</span>
                 </a>
                 <a href="{% url 'idea_list' %}"
                     class="nav-link {% if 'idea' in request.resolver_match.url_name %}active{% endif %}">
-                    <i data-lucide="lightbulb" class="w-4 h-4"></i> Idea Vault
+                    <i data-lucide="lightbulb" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Idea Vault</span>
+                    <span class="nav-tooltip">Idea Vault</span>
                 </a>
                 <a href="{% url 'session_list' %}"
                     class="nav-link {% if 'session' in request.resolver_match.url_name %}active{% endif %}">
-                    <i data-lucide="calendar" class="w-4 h-4"></i> Calendar
+                    <i data-lucide="calendar" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Calendar</span>
+                    <span class="nav-tooltip">Calendar</span>
                 </a>
-                <div class="pt-3 pb-1 px-2">
+                <div class="pt-3 pb-1 px-2 sidebar-section">
                     <span class="text-xs uppercase tracking-widest text-gray-600 font-medium">Account</span>
                 </div>
                 <a href="{% url 'profile' %}"
                     class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                    <i data-lucide="user" class="w-4 h-4"></i> Profile
+                    <i data-lucide="user" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Profile</span>
+                    <span class="nav-tooltip">Profile</span>
                 </a>
                 {% if request.user.role == 'admin' %}
                 <a href="#" class="nav-link">
-                    <i data-lucide="shield" class="w-4 h-4"></i> Admin
+                    <i data-lucide="shield" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Admin</span>
+                    <span class="nav-tooltip">Admin</span>
                 </a>
                 {% endif %}
             </nav>
             <div class="px-3 py-4 border-t border-white/5 space-y-1">
 
+                <!-- Sidebar collapse toggle -->
+                <button onclick="toggleSidebar()" class="nav-link w-full text-left">
+                    <i data-lucide="chevrons-left" class="w-4 h-4 flex-shrink-0" id="sidebar-toggle-btn"></i>
+                    <span class="sidebar-label">Collapse</span>
+                    <span class="nav-tooltip">Expand</span>
+                </button>
+
                 <!-- Instant theme toggle — no page reload -->
                 <button onclick="toggleTheme()" class="nav-link w-full text-left" id="theme-toggle-btn">
-                    <i data-lucide="sun" class="w-4 h-4" id="theme-icon-sun"></i>
-                    <i data-lucide="moon" class="w-4 h-4" id="theme-icon-moon"></i>
-                    <span id="theme-label"></span>
+                    <i data-lucide="sun" class="w-4 h-4 flex-shrink-0" id="theme-icon-sun"></i>
+                    <i data-lucide="moon" class="w-4 h-4 flex-shrink-0" id="theme-icon-moon"></i>
+                    <span class="sidebar-label" id="theme-label"></span>
+                    <span class="nav-tooltip" id="theme-tooltip">Toggle Theme</span>
                 </button>
 
                 <a href="{% url 'logout' %}" class="nav-link text-red-400 hover:text-red-300 hover:bg-red-500/10">
-                    <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+                    <i data-lucide="log-out" class="w-4 h-4 flex-shrink-0"></i>
+                    <span class="sidebar-label">Logout</span>
+                    <span class="nav-tooltip">Logout</span>
                 </a>
-                <div class="flex items-center gap-2 px-2 pt-3 mt-1 border-t border-white/5">
+                <div class="flex items-center gap-2 px-2 pt-3 mt-1 border-t border-white/5 sidebar-user-info">
                     <div
                         class="w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
                         {{ request.user.display_name|first|upper }}
@@ -429,7 +534,7 @@
         </aside>
 
         <!-- Right side wrapper -->
-        <div class="flex-1 ml-56 flex flex-col min-h-screen">
+        <div id="main-wrapper" class="flex-1 flex flex-col min-h-screen">
             <header
                 class="h-14 border-b border-white/5 bg-gray-900/50 backdrop-blur flex items-center px-6 sticky top-0 z-20">
                 <div class="flex-1 text-sm text-gray-500">
@@ -492,9 +597,20 @@
         function applyTheme(theme) {
             document.documentElement.className = theme;
             const isDark = theme === 'dark';
-            document.getElementById('theme-icon-sun').style.display = isDark ? 'block' : 'none';
-            document.getElementById('theme-icon-moon').style.display = isDark ? 'none' : 'block';
-            document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            const sunIcon = document.getElementById('theme-icon-sun');
+            const moonIcon = document.getElementById('theme-icon-moon');
+            const themeLabel = document.getElementById('theme-label');
+            const themeTooltip = document.getElementById('theme-tooltip');
+            if (sunIcon) sunIcon.style.display = isDark ? 'block' : 'none';
+            if (moonIcon) moonIcon.style.display = isDark ? 'none' : 'block';
+            if (themeLabel) themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            if (themeTooltip) themeTooltip.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+
+            // Also support optional landing page toggle icons
+            const landingSun = document.getElementById('landing-theme-icon-sun');
+            const landingMoon = document.getElementById('landing-theme-icon-moon');
+            if (landingSun) landingSun.style.display = isDark ? 'block' : 'none';
+            if (landingMoon) landingMoon.style.display = isDark ? 'none' : 'block';
         }
 
         function toggleTheme() {
@@ -521,6 +637,30 @@
 
         // Set correct icon + label on page load
         applyTheme(document.documentElement.className || 'dark');
+
+        // ── Sidebar collapse logic ──────────────────────────
+        function toggleSidebar() {
+            const sidebar = document.getElementById('app-sidebar');
+            const main = document.getElementById('main-wrapper');
+            const isCollapsed = sidebar.classList.toggle('collapsed');
+            if (isCollapsed) {
+                main.classList.add('sidebar-collapsed');
+            } else {
+                main.classList.remove('sidebar-collapsed');
+            }
+            localStorage.setItem('sidebar-collapsed', isCollapsed ? '1' : '0');
+        }
+
+        // Restore sidebar state on load
+        (function() {
+            const collapsed = localStorage.getItem('sidebar-collapsed') === '1';
+            if (collapsed) {
+                const sidebar = document.getElementById('app-sidebar');
+                const main = document.getElementById('main-wrapper');
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (main) main.classList.add('sidebar-collapsed');
+            }
+        })();
     </script>
 
     {% block extra_js %}{% endblock %}

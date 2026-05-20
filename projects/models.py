@@ -67,11 +67,19 @@ class Project(models.Model):
 
     @property
     def progress_percent(self):
-        total = Feature.objects.filter(module__project=self).count()
-        if total == 0:
-            return 0
-        done = Feature.objects.filter(module__project=self, status='done').count()
-        return round((done / total) * 100)
+        features = Feature.objects.filter(module__project=self)
+        total_features = features.count()
+        if total_features == 0:
+            # No features at all — if project is marked done, show 100%
+            return 100 if self.status == 'done' else 0
+        # Try step-level granularity first
+        total_steps = Step.objects.filter(feature__module__project=self).count()
+        if total_steps > 0:
+            done_steps = Step.objects.filter(feature__module__project=self, is_done=True).count()
+            return round((done_steps / total_steps) * 100)
+        # Fallback: feature-status-level progress
+        done = features.filter(status='done').count()
+        return round((done / total_features) * 100)
 
     @property
     def members_list(self):
@@ -126,11 +134,17 @@ class Module(models.Model):
 
     @property
     def progress_percent(self):
-        total = self.features.count()
-        if total == 0:
-            return 0
+        total_features = self.features.count()
+        if total_features == 0:
+            return 100 if self.status == 'done' else 0
+        # Try step-level granularity
+        total_steps = Step.objects.filter(feature__module=self).count()
+        if total_steps > 0:
+            done_steps = Step.objects.filter(feature__module=self, is_done=True).count()
+            return round((done_steps / total_steps) * 100)
+        # Fallback: feature status
         done = self.features.filter(status='done').count()
-        return round((done / total) * 100)
+        return round((done / total_features) * 100)
 
 
 class Feature(models.Model):

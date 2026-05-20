@@ -4,7 +4,7 @@ from . import views
 urlpatterns = [
     # dashboard
     path('dashboard/', views.dashboard, name='dashboard'),
-    path('', views.dashboard, name='home'),
+    path('', views.landing_page, name='home'),
 
     # ideas
     path('ideas/', views.idea_list, name='idea_list'),

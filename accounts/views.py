@@ -50,14 +50,17 @@ def theme_toggle(request):
     if request.method == 'POST':
         import json
         data = json.loads(request.body)
-        request.user.theme = data.get('theme', 'dark')
-        request.user.save(update_fields=['theme'])
+        new_theme = data.get('theme', 'dark')
+        if request.user.is_authenticated:
+            request.user.theme = new_theme
+            request.user.save(update_fields=['theme'])
         
         # AJAX call → just return OK
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return JsonResponse({'status': 'ok', 'theme': request.user.theme})
+            return JsonResponse({'status': 'ok', 'theme': request.user.theme if request.user.is_authenticated else new_theme})
     
     # Fallback: old redirect behavior (non-JS)
-    request.user.theme = 'light' if request.user.theme == 'dark' else 'dark'
-    request.user.save(update_fields=['theme'])
+    if request.user.is_authenticated:
+        request.user.theme = 'light' if request.user.theme == 'dark' else 'dark'
+        request.user.save(update_fields=['theme'])
     return redirect(request.META.get('HTTP_REFERER', 'dashboard'))
